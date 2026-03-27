@@ -1,0 +1,49 @@
+#!/usr/bin/env php
+<?php
+/**
+ * This script serves as the frontend entry point for running
+ * CodeIgniter console commands. It's a simplified version of the
+ * official spark script.
+ */
+
+// Ensure we're in the right environment
+if (PHP_SAPI !== 'cli' && PHP_SAPI !== 'phpdbg') {
+    exit("Please only run this script from the command line.\n");
+}
+
+// Find the framework
+$composerAutoload = rtrim($_SERVER['argv'][0] ?? '');
+
+if (! is_file($composerAutoload)) {
+    $composerAutoload = realpath(__DIR__ . '/../vendor/autoload.php');
+}
+
+if (! is_file($composerAutoload)) {
+    $composerAutoload = null;
+}
+
+if (is_null($composerAutoload)) {
+    // Find the path to composer install
+    $vendorPath = null;
+
+    foreach (get_include_path() as $path) {
+        if (@is_file($path . DIRECTORY_SEPARATOR . 'autoload.php')) {
+            $vendorPath = $path;
+
+            break;
+        }
+    }
+
+    if (is_null($vendorPath)) {
+        echo "Please run 'composer install' first." . PHP_EOL;
+        exit(1);
+    }
+
+    $composerAutoload = $vendorPath . DIRECTORY_SEPARATOR . 'autoload.php';
+}
+
+require_once $composerAutoload;
+
+$app = require_once rtrim(__DIR__, '/\\') . '/app/Config/Paths.php';
+
+require_once $app->systemDirectory . DIRECTORY_SEPARATOR . 'Console' . DIRECTORY_SEPARATOR . 'ConsoleApp.php';
